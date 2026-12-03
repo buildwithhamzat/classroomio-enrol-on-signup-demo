@@ -1,0 +1,31 @@
+{
+  "name": "classroomio-enrol-on-signup-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Acme Solar: a small sign-up app, before and after it enrols every new customer in a ClassroomIO onboarding course.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "build": "tsup",
+    "start": "node --env-file=.env dist/server.js",
+    "typecheck": "tsc",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:setup": "tsx --env-file=.env src/db/setup.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

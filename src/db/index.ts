@@ -1,0 +1,5 @@
+import pg from 'pg';
+
+import { config } from '@config';
+
+export const db = new pg.Pool({ connectionString: config.databaseUrl });
