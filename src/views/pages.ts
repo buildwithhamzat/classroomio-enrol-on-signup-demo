@@ -24,13 +24,25 @@ export function accountPage(customer: Customer): string {
     <section class="card">
       <h2>Getting started</h2>
       <p>Every new customer takes our short onboarding course: how to connect your panels, read the dashboard and set up alerts.</p>
-      ${
-        customer.onboarded
-          ? '<p class="status done">Onboarding: done ✓</p>'
-          : '<p class="status">Onboarding: not done yet. Someone from our team will add you to the course soon.</p>'
-      }
+      ${onboardingMessage(customer)}
     </section>`
   );
+}
+
+function onboardingMessage(customer: Customer): string {
+  if (customer.onboarded) {
+    return '<p class="status done">Onboarding: done ✓</p>';
+  }
+
+  if (customer.enrolmentStatus === 'enrolled') {
+    return '<p class="status">You\'re in the course. Open the Acme Solar Academy from the email we sent you.</p>';
+  }
+
+  if (customer.enrolmentStatus === 'invited') {
+    return '<p class="status">We\'ve emailed you an invite to the Acme Solar Academy. Accept it to start the course.</p>';
+  }
+
+  return '<p class="status">We\'re setting up your course. Check back in a few minutes.</p>';
 }
 
 export function adminPage(customers: Customer[]): string {
@@ -40,13 +52,7 @@ export function adminPage(customers: Customer[]): string {
         <td>${escape(customer.name)}</td>
         <td>${escape(customer.email)}</td>
         <td>${customer.signedUpAt.toLocaleString()}</td>
-        <td>${
-          customer.onboarded
-            ? '<span class="status done">Done</span>'
-            : `<form method="post" action="/admin/customers/${customer.id}/onboarded">
-                <span class="status">Not yet</span> <button type="submit">Mark onboarded</button>
-              </form>`
-        }</td>
+        <td>${onboardingCell(customer)}</td>
       </tr>`
     )
     .join('');
@@ -54,12 +60,30 @@ export function adminPage(customers: Customer[]): string {
   return layout(
     'Team view',
     `<h1>Customers</h1>
-    <p class="note">How onboarding works today: for every new customer, someone on the team adds them to the onboarding course by hand, then comes back here and clicks <strong>Mark onboarded</strong> once they finish.</p>
+    <p class="note">Onboarding runs on its own: every new customer is enrolled in the onboarding course on ClassroomIO when they sign up, and marked <strong>Done</strong> when they finish it.</p>
     <table>
       <thead><tr><th>Name</th><th>Email</th><th>Signed up</th><th>Onboarding</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="4">No customers yet. <a href="/">Sign one up.</a></td></tr>'}</tbody>
     </table>`
   );
+}
+
+function onboardingCell(customer: Customer): string {
+  if (customer.onboarded) {
+    return '<span class="status done">Done</span>';
+  }
+
+  if (customer.enrolmentStatus === 'enrolled') {
+    return '<span class="status">In the course</span>';
+  }
+
+  if (customer.enrolmentStatus === 'invited') {
+    return '<span class="status">Invited</span>';
+  }
+
+  return `<form method="post" action="/admin/customers/${customer.id}/enrol">
+    <span class="status">Not enrolled</span> <button type="submit">Retry</button>
+  </form>`;
 }
 
 export function notFoundPage(): string {

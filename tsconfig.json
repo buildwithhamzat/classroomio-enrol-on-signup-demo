@@ -12,6 +12,7 @@
     "paths": {
       "@config": ["./src/config"],
       "@db": ["./src/db"],
+      "@integrations": ["./src/integrations"],
       "@middlewares": ["./src/middlewares"],
       "@models": ["./src/models"],
       "@repositories": ["./src/repositories"],

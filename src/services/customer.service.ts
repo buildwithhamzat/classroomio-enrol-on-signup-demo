@@ -1,6 +1,8 @@
 import type { Customer, NewCustomer } from '@models';
 import { customerRepository } from '@repositories';
 
+import { onboardingService } from './onboarding.service';
+
 export const customerService = {
   async signUp(input: NewCustomer): Promise<Customer> {
     const existing = await customerRepository.findByEmail(input.email);
@@ -8,6 +10,8 @@ export const customerService = {
 
     const customer = await customerRepository.create(input);
     console.log(`New customer signed up: ${customer.email}`);
+
+    await onboardingService.enrol(customer);
 
     return customer;
   },
@@ -18,9 +22,5 @@ export const customerService = {
 
   listCustomers(): Promise<Customer[]> {
     return customerRepository.findAll();
-  },
-
-  markOnboarded(id: string): Promise<void> {
-    return customerRepository.markOnboarded(id);
   }
 };

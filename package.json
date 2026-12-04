@@ -5,16 +5,17 @@
   "description": "Acme Solar: a small sign-up app, before and after it enrols every new customer in a ClassroomIO onboarding course.",
   "type": "module",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22.9"
   },
   "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsup",
-    "start": "node --env-file=.env dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:setup": "tsx --env-file=.env src/db/setup.ts"
+    "db:setup": "tsx --env-file=.env src/db/setup.ts",
+    "db:setup:prod": "node --env-file-if-exists=.env dist/setup.js"
   },
   "dependencies": {
     "express": "^5.3.0",

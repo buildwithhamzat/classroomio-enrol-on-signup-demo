@@ -1,1 +1,1 @@
-export type { Customer, NewCustomer } from './customer';
+export type { Customer, EnrolmentStatus, NewCustomer } from './customer';

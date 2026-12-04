@@ -1,7 +1,7 @@
 import { db } from '@db';
-import type { Customer, NewCustomer } from '@models';
+import type { Customer, EnrolmentStatus, NewCustomer } from '@models';
 
-const COLUMNS = 'id, name, email, onboarded, signed_up_at AS "signedUpAt"';
+const COLUMNS = 'id, name, email, enrolment_status AS "enrolmentStatus", onboarded, signed_up_at AS "signedUpAt"';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const customerRepository = {
@@ -30,9 +30,13 @@ export const customerRepository = {
     return rows[0];
   },
 
-  async markOnboarded(id: string): Promise<void> {
-    if (!UUID.test(id)) return;
+  async updateEnrolmentStatus(email: string, status: EnrolmentStatus): Promise<void> {
+    await db.query('UPDATE customers SET enrolment_status = $2 WHERE email = $1', [email.toLowerCase(), status]);
+  },
 
-    await db.query('UPDATE customers SET onboarded = true WHERE id = $1', [id]);
+  async markOnboarded(email: string): Promise<void> {
+    await db.query("UPDATE customers SET onboarded = true, enrolment_status = 'enrolled' WHERE email = $1", [
+      email.toLowerCase()
+    ]);
   }
 };
