@@ -98,30 +98,18 @@ When something happens in ClassroomIO, it sends a `POST` request to `/webhooks/c
    - `course.completed` → the customer finished, and is marked **Done**
 4. **Answer `200`.** Anything else makes ClassroomIO retry the delivery, so the same event can arrive twice. That's harmless here: each event only sets a value, and setting it twice gives the same result.
 
-## Deploy to Railway
-
-1. Create a project on [Railway](https://railway.com) and add a **PostgreSQL** database.
-2. Add a service from your copy of this GitHub repo. Railway builds it with `npm run build` and starts it with `npm start`.
-3. In the service's **Variables**, add:
-   - `DATABASE_URL` set to `${{Postgres.DATABASE_URL}}`
-   - `ADMIN_PASSWORD` set to a strong password
-   - the four `CLASSROOMIO_*` values
-4. In **Settings → Deploy**, set the **Pre-deploy command** to `npm run db:setup:prod`. It creates or updates the table before each release.
-5. In **Settings → Networking**, generate a domain.
-6. In ClassroomIO, create a second webhook for production with the payload URL `https://<your-domain>/webhooks/classroomio`, and put its secret in `CLASSROOMIO_WEBHOOK_SECRET`. No tunnel needed.
-
 ## Scripts
 
-| Script                  | What it does                                         |
-| ----------------------- | ---------------------------------------------------- |
-| `npm run dev`           | Starts the app and restarts it when you save a file  |
-| `npm run build`         | Bundles the app into `dist/` with tsup               |
-| `npm start`             | Runs the bundled app                                 |
-| `npm run typecheck`     | Checks types                                         |
-| `npm run db:up`         | Starts Postgres in Docker                            |
-| `npm run db:down`       | Stops it (your data stays in a Docker volume)        |
-| `npm run db:setup`      | Creates the `customers` table, or adds new columns   |
-| `npm run db:setup:prod` | The same, from the bundled app (used when deploying) |
+| Script                  | What it does                                        |
+| ----------------------- | --------------------------------------------------- |
+| `npm run dev`           | Starts the app and restarts it when you save a file |
+| `npm run build`         | Bundles the app into `dist/` with tsup              |
+| `npm start`             | Runs the bundled app                                |
+| `npm run typecheck`     | Checks types                                        |
+| `npm run db:up`         | Starts Postgres in Docker                           |
+| `npm run db:down`       | Stops it (your data stays in a Docker volume)       |
+| `npm run db:setup`      | Creates the `customers` table, or adds new columns  |
+| `npm run db:setup:prod` | The same, from the bundled app in `dist/`           |
 
 ## Project structure
 
